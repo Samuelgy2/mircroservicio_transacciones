@@ -177,9 +177,12 @@ Cubren:
 
 ## Despliegue en Render (plan free)
 
-1. En Render, crea un **Web Service** desde este repositorio, con Runtime **Docker** e instancia **Free**.
-2. Configura las variables de entorno: las de la base, `TELEGRAM_TOKEN`, `TELEGRAM_USUARIOS`, `TELEGRAM_MODO=webhook`, un `TELEGRAM_WEBHOOK_SECRET` aleatorio y una `API_KEY`.
-3. Al arrancar, el servicio registra solo el webhook en Telegram con su URL pública.
+El repositorio trae un `render.yaml` (Blueprint) con todo configurado: Docker, plan free, región Oregon (la misma del pooler de Supabase) y health check en `/actuator/health`.
+
+1. En Render, elige **New → Blueprint** y selecciona este repositorio.
+2. Render pide los valores secretos: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `TELEGRAM_TOKEN` y `TELEGRAM_USUARIOS`.
+3. `TELEGRAM_WEBHOOK_SECRET` y `API_KEY` los genera Render solo. `TELEGRAM_MODO` ya viene en `webhook`.
+4. Al arrancar, el servicio registra solo el webhook en Telegram con su URL pública. La `API_KEY` generada se ve en **Environment** y se usa en el header `X-API-Key`.
 
 Render free apaga el servicio tras 15 minutos sin tráfico. Un mensaje al bot lo despierta (unos 50 segundos la primera vez) y Telegram reintenta la entrega mientras tanto.
 

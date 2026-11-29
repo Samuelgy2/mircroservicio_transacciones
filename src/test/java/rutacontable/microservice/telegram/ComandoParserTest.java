@@ -83,6 +83,14 @@ class ComandoParserTest {
     }
 
     @Test
+    void secretoDelWebhookQuedaEnFormatoTelegram() {
+        assertEquals("abc_DEF-123", TelegramProperties.secretoTelegram("abc_DEF-123"));
+        String convertido = TelegramProperties.secretoTelegram("a+b/c=");
+        assertTrue(convertido.matches("[0-9a-f]{64}"), convertido);
+        assertEquals(convertido, TelegramProperties.secretoTelegram("a+b/c="), "debe ser estable");
+    }
+
+    @Test
     void autorizacionParseaPares() {
         assertEquals(Map.of(111L, 1, -222L, 7), AutorizacionTelegram.parsear("111:1, -222:7,"));
         assertTrue(AutorizacionTelegram.parsear("").isEmpty());

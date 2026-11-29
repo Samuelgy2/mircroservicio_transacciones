@@ -2,6 +2,11 @@ package rutacontable.microservice.telegram;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+
 /**
  * Configuracion del bot ({@code app.telegram.*}).
  *
@@ -24,7 +29,7 @@ public record TelegramProperties(
     public TelegramProperties {
         token = limpiar(token);
         modo = limpiar(modo).isEmpty() ? "polling" : modo.trim().toLowerCase();
-        webhookSecret = limpiar(webhookSecret);
+        webhookSecret = secretoTelegram(limpiar(webhookSecret));
         webhookUrl = limpiar(webhookUrl).replaceAll("/+$", "");
         apiUrl = limpiar(apiUrl).isEmpty() ? "https://api.telegram.org" : apiUrl.trim().replaceAll("/+$", "");
         usuarios = limpiar(usuarios);
@@ -40,6 +45,23 @@ public record TelegramProperties(
 
     public boolean webhook() {
         return activo() && "webhook".equals(modo);
+    }
+
+    /**
+     * Telegram solo acepta A-Z, a-z, 0-9, "_" y "-" (1 a 256 caracteres) en secret_token.
+     * Un secreto con otros caracteres (por ejemplo, el base64 que genera Render) se
+     * convierte en su SHA-256 en hexadecimal: se usa igual al registrar y al validar.
+     */
+    static String secretoTelegram(String secreto) {
+        if (secreto.isEmpty() || secreto.matches("[A-Za-z0-9_-]{1,256}")) {
+            return secreto;
+        }
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(secreto.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 no disponible", ex);
+        }
     }
 
     private static String limpiar(String s) {

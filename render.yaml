@@ -1,0 +1,31 @@
+# Blueprint de Render: New -> Blueprint -> elegir este repositorio.
+# Los valores con "sync: false" los pide Render al crear el servicio (secretos: nunca en git).
+services:
+  - type: web
+    name: microservicio-transacciones
+    runtime: docker
+    plan: free
+    region: oregon            # misma zona que el pooler de Supabase (us-west-2)
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: DB_URL
+        sync: false           # jdbc:postgresql://aws-1-us-west-2.pooler.supabase.com:5432/postgres?sslmode=require
+      - key: DB_USER
+        sync: false           # microservicio_rt.<ref-del-proyecto>
+      - key: DB_PASSWORD
+        sync: false
+      - key: TELEGRAM_TOKEN
+        sync: false
+      - key: TELEGRAM_USUARIOS
+        sync: false           # chatId:users.id
+      - key: TELEGRAM_MODO
+        value: webhook
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true   # Render genera un valor aleatorio
+      - key: API_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
