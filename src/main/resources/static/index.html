@@ -3,106 +3,244 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Gestión de Transacciones</title>
+    <title>Transacciones · Ruta Contable</title>
+    <link rel="icon" type="image/png" href="/logo.png">
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top">
-    <h1>Transacciones</h1>
-    <button id="newBtn" class="primary">+ Nueva transacción</button>
-</header>
 
-<section class="cards" aria-label="Resumen de transacciones confirmadas">
-    <div class="card"><span>Ingresos</span><strong id="sumIngresos" class="ingreso">—</strong></div>
-    <div class="card"><span>Gastos</span><strong id="sumGastos" class="gasto">—</strong></div>
-    <div class="card"><span>Saldo</span><strong id="sumSaldo">—</strong></div>
-</section>
+<!-- Iconos (lucide, MIT), reutilizados con <use href="#i-..."> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-dollar" viewBox="0 0 24 24"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+</svg>
 
-<div class="message" id="msg"></div>
-<div class="error" id="err"></div>
+<div class="overlay" id="overlay"></div>
 
-<div class="table-wrap">
-<table id="transactionsTable">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Tipo</th>
-            <th>Monto</th>
-            <th>Fecha</th>
-            <th>Descripción</th>
-            <th>Método Pago</th>
-            <th>Categoría</th>
-            <th>Referencia</th>
-            <th>Creado Por</th>
-            <th>Socio</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody></tbody>
-</table>
-</div>
-<div class="pager">
-    <button id="prevBtn" disabled>Anterior</button>
-    <span>Página <span id="pageNum">0</span></span>
-    <button id="nextBtn" disabled>Siguiente</button>
-</div>
+<!-- ── SIDEBAR ─────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <img src="/logo.png" alt="Ruta Contable">
+        <span>Ruta Contable</span>
+    </div>
 
-<dialog id="formDialog">
-    <form id="txForm" method="dialog" novalidate>
-        <h2 id="formTitle">Nueva transacción</h2>
-        <div class="grid">
-            <label>Tipo *
-                <select name="tipo" required>
-                    <option value="ingreso">Ingreso</option>
-                    <option value="gasto">Gasto</option>
-                </select>
-            </label>
-            <label>Monto *
-                <input name="monto" type="number" min="0.01" max="9999999999999.99" step="0.01" required>
-            </label>
-            <label>Fecha *
-                <input name="fecha" type="date" required>
-            </label>
-            <label>Estado
-                <select name="estado">
-                    <option value="confirmada">Confirmada</option>
-                    <option value="pendiente">Pendiente</option>
-                    <option value="anulada">Anulada</option>
-                </select>
-            </label>
-            <label>Método de pago
-                <select name="metodoPago">
-                    <option value="">—</option>
-                    <option value="efectivo">Efectivo</option>
-                    <option value="transferencia">Transferencia</option>
-                    <option value="tarjeta">Tarjeta</option>
-                    <option value="cheque">Cheque</option>
-                </select>
-            </label>
-            <label>Referencia
-                <input name="referencia" maxlength="255">
-            </label>
-            <label>Categoría (id)
-                <input name="categoriaId" type="number" min="1" step="1">
-            </label>
-            <label>Socio (id)
-                <input name="idSocio" type="number" min="1" step="1">
-            </label>
-            <label>Creado por (id)
-                <input name="createdBy" type="number" min="1" step="1">
-            </label>
-            <label class="full">Descripción
-                <textarea name="descripcion" rows="3"></textarea>
-            </label>
+    <div class="gestor">
+        <p class="gestor-label">Microservicio</p>
+        <p class="gestor-name">Java · Spring Boot</p>
+    </div>
+
+    <nav class="nav">
+        <p class="nav-title">Resumen</p>
+        <ul>
+            <li><button class="nav-item active" type="button">
+                <svg class="icon"><use href="#i-dollar"/></svg><span>Transacciones</span>
+            </button></li>
+        </ul>
+        <p class="nav-title">Integraciones</p>
+        <ul>
+            <li><button class="nav-item" type="button" data-info="bot">
+                <svg class="icon"><use href="#i-send"/></svg><span>Bot de Telegram</span>
+            </button></li>
+            <li><button class="nav-item" type="button" data-info="api">
+                <svg class="icon"><use href="#i-code"/></svg><span>API REST</span>
+            </button></li>
+            <li><button class="nav-item" type="button" id="keyBtn">
+                <svg class="icon"><use href="#i-key"/></svg><span>Clave de la API</span>
+            </button></li>
+        </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+        <button class="logout" type="button" id="forgetKeyBtn">
+            <svg class="icon"><use href="#i-logout"/></svg><span>Olvidar clave</span>
+        </button>
+    </div>
+</aside>
+
+<!-- ── MAIN ────────────────────────────────────────────── -->
+<main class="main">
+    <header class="topbar">
+        <button class="menu-btn" type="button" id="menuBtn" aria-label="Abrir menú">
+            <svg class="icon"><use href="#i-menu"/></svg>
+        </button>
+        <div class="topbar-right">
+            <span class="status" id="status"><span class="dot"></span><span id="statusText">Comprobando…</span></span>
+            <span class="sep"></span>
+            <span class="topbar-user">Panel del microservicio</span>
         </div>
-        <div class="error" id="formErr"></div>
-        <div class="actions">
-            <button type="button" id="cancelBtn">Cancelar</button>
-            <button type="submit" class="primary" id="saveBtn">Guardar</button>
+    </header>
+
+    <div class="content">
+        <div class="page-header">
+            <div>
+                <h3>Gestión de Transacciones</h3>
+                <p id="subtitle">Cargando…</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-outline" type="button" id="refreshBtn" title="Actualizar">
+                    <svg class="icon"><use href="#i-refresh"/></svg>
+                </button>
+                <button class="btn-primary" type="button" id="newBtn"><span class="plus">+</span> Nueva Transacción</button>
+            </div>
         </div>
-    </form>
-</dialog>
+
+        <section class="stats" aria-label="Totales de transacciones confirmadas">
+            <div class="stat accent">
+                <p class="stat-label">Saldo</p>
+                <p class="stat-value" id="sumSaldo">—</p>
+                <p class="stat-trend neutral">Ingresos − gastos confirmados</p>
+            </div>
+            <div class="stat">
+                <p class="stat-label">Ingresos</p>
+                <p class="stat-value" id="sumIngresos">—</p>
+                <p class="stat-trend up">↑ Confirmados</p>
+            </div>
+            <div class="stat">
+                <p class="stat-label">Gastos</p>
+                <p class="stat-value" id="sumGastos">—</p>
+                <p class="stat-trend down">↓ Confirmados</p>
+            </div>
+        </section>
+
+        <div class="table-card">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Categoría</th>
+                            <th>Monto</th>
+                            <th>Descripción</th>
+                            <th>Método</th>
+                            <th>Estado</th>
+                            <th class="right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody">
+                        <tr><td colspan="9" class="empty"><div>⏳</div><p>Cargando transacciones…</p></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pager">
+                <span id="pagerInfo"></span>
+                <div class="pager-buttons">
+                    <button class="btn-outline small" type="button" id="prevBtn" disabled>← Anterior</button>
+                    <button class="btn-outline small" type="button" id="nextBtn" disabled>Siguiente →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- ── MODAL: formulario ───────────────────────────────── -->
+<div class="modal-overlay" id="formModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+        <div class="modal-header">
+            <h3 id="formTitle">➕ Nueva Transacción</h3>
+            <button class="modal-close" type="button" data-close>×</button>
+        </div>
+        <form id="txForm" novalidate>
+            <div class="form-grid">
+                <label><span class="lbl">Tipo <span class="req">*</span></span>
+                    <select name="tipo" required>
+                        <option value="ingreso">Ingreso</option>
+                        <option value="gasto">Gasto</option>
+                    </select>
+                </label>
+                <label><span class="lbl">Monto <span class="req">*</span></span>
+                    <input name="monto" type="number" min="0.01" max="9999999999999.99" step="0.01" placeholder="0" required>
+                </label>
+                <label><span class="lbl">Categoría</span>
+                    <select name="categoriaId"></select>
+                </label>
+                <label><span class="lbl">Fecha <span class="req">*</span></span>
+                    <input name="fecha" type="date" required>
+                </label>
+                <label><span class="lbl">Método de pago</span>
+                    <select name="metodoPago">
+                        <option value="">—</option>
+                        <option value="efectivo">Efectivo</option>
+                        <option value="transferencia">Transferencia</option>
+                        <option value="tarjeta">Tarjeta</option>
+                        <option value="cheque">Cheque</option>
+                    </select>
+                </label>
+                <label><span class="lbl">Estado</span>
+                    <select name="estado">
+                        <option value="confirmada">Confirmada</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="anulada">Anulada</option>
+                    </select>
+                </label>
+                <label class="full"><span class="lbl">Descripción</span>
+                    <input name="descripcion" type="text" placeholder="Descripción de la transacción" maxlength="500">
+                </label>
+                <label class="full"><span class="lbl">Referencia</span>
+                    <input name="referencia" type="text" placeholder="Opcional (única)" maxlength="255">
+                </label>
+                <!-- Se conservan al editar: el PUT reemplaza todos los campos. -->
+                <input name="createdBy" type="hidden">
+                <input name="idSocio" type="hidden">
+            </div>
+            <p class="form-error" id="formErr"></p>
+            <div class="modal-actions">
+                <button class="btn-outline" type="button" data-close>Cancelar</button>
+                <button class="btn-primary" type="submit" id="saveBtn">Guardar Transacción</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ── MODAL: confirmación ─────────────────────────────── -->
+<div class="modal-overlay" id="confirmModal" hidden>
+    <div class="modal small" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <h3 id="confirmTitle"></h3>
+        <p class="modal-text" id="confirmText"></p>
+        <div class="modal-actions">
+            <button class="btn-outline" type="button" data-close>Cancelar</button>
+            <button class="btn-danger" type="button" id="confirmOk"></button>
+        </div>
+    </div>
+</div>
+
+<!-- ── MODAL: clave de la API ──────────────────────────── -->
+<div class="modal-overlay" id="keyModal" hidden>
+    <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
+        <h3 id="keyTitle">🔒 Clave de la API</h3>
+        <p class="modal-text">El servicio exige la cabecera <code>X-API-Key</code>. En Render está en
+            <b>Environment → API_KEY</b>. Se guarda solo mientras la pestaña esté abierta.</p>
+        <form id="keyForm">
+            <input id="keyInput" type="password" placeholder="Pega aquí la clave" autocomplete="off">
+            <div class="modal-actions">
+                <button class="btn-outline" type="button" data-close>Cancelar</button>
+                <button class="btn-primary" type="submit">Guardar clave</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ── MODAL: información ──────────────────────────────── -->
+<div class="modal-overlay" id="infoModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+        <div class="modal-header">
+            <h3 id="infoTitle"></h3>
+            <button class="modal-close" type="button" data-close>×</button>
+        </div>
+        <div id="infoBody" class="info-body"></div>
+    </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="/script.js"></script>
 </body>

@@ -17,7 +17,7 @@ import java.security.MessageDigest;
 import java.time.LocalDateTime;
 
 /**
- * Protege la API REST de transacciones con una clave en el header {@code X-API-Key}.
+ * Protege la API REST (/api/**, salvo el webhook de Telegram) con una clave en el header {@code X-API-Key}.
  * El microservicio escribe en la base real de Ruta contable, asi que en Render
  * API_KEY es obligatoria. Vacia = API abierta (solo para desarrollo local).
  * El webhook de Telegram tiene su propio secreto y no pasa por aqui.
@@ -27,7 +27,9 @@ public class ApiKeyFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(ApiKeyFilter.class);
     static final String HEADER = "X-API-Key";
-    private static final String RUTA_PROTEGIDA = "/api/transacciones";
+    private static final String RUTA_PROTEGIDA = "/api/";
+    /** El webhook de Telegram se valida con su propio secreto. */
+    private static final String RUTA_WEBHOOK = "/api/telegram/";
 
     private final byte[] clave;
 
@@ -42,7 +44,8 @@ public class ApiKeyFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return clave.length == 0
                 || "OPTIONS".equals(request.getMethod())
-                || !request.getRequestURI().startsWith(RUTA_PROTEGIDA);
+                || !request.getRequestURI().startsWith(RUTA_PROTEGIDA)
+                || request.getRequestURI().startsWith(RUTA_WEBHOOK);
     }
 
     @Override
