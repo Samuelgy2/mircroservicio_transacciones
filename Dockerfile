@@ -8,7 +8,8 @@ RUN mvn -q -B -DskipTests package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-RUN useradd --system --uid 10001 app
+# Usuario sin privilegios; logs/ debe ser suyo porque logback escribe ahi (logging.file.path=logs).
+RUN useradd --system --uid 10001 app && mkdir -p /app/logs && chown app /app/logs
 COPY --from=build /app/target/*.jar app.jar
 USER app
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
