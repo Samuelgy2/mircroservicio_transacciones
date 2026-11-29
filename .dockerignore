@@ -1,0 +1,7 @@
+target
+logs
+.idea
+*.iml
+.env
+.env.*
+HELP.md
